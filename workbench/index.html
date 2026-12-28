@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit segmentation quality · Runmask · Bloodstride Labs</title>
+<meta name="description" content="Find the weakest mask pairs and compare pixel-weighted overlap with per-image scores. Export the full audit, including pairs with no foreground."><meta name="theme-color" content="#15080b">
+<link rel="stylesheet" href="./lab.css"><script type="module" src="./app.mjs"></script></head>
+<body>
+<header><a class="brand" href="../">Runmask</a>
+<nav><a href="https://bloodstride-labs.vercel.app/docs/runmask/">Guide</a><a href="https://github.com/Bloodstride-Labs/runmask">GitHub ↗</a></nav></header>
+<main>
+<div class="hero"><div class="tag">Bloodstride Labs / Runmask</div><h1>Audit segmentation quality</h1><p>Find the weakest mask pairs and compare pixel-weighted overlap with per-image scores. Export the full audit, including pairs with no foreground.</p><div aria-hidden="true" class="orbit"><i style="--i:-11"></i><i style="--i:-10"></i><i style="--i:-9"></i><i style="--i:-8"></i><i style="--i:-7"></i><i style="--i:-6"></i><i style="--i:-5"></i><i style="--i:-4"></i><i style="--i:-3"></i><i style="--i:-2"></i><i style="--i:-1"></i><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i></div></div>
+<div class="grid">
+<section><div class="bar"><h2>Input</h2><button class="quiet" id="reset">Reset sample</button></div>
+<p class="hint">Use a JSON array with a unique id, size [height, width], reference and prediction. Counts can be COCO strings or arrays. Empty pairs are excluded from the mean. Limit 1 MiB.</p>
+<div id="inputs"></div><div class="tools"><button class="primary" id="run">Score masks</button><button id="stop" hidden>Cancel</button></div></section>
+<section><div class="bar"><h2>Results</h2><span class="tag">Runmask</span></div>
+<p role="status" id="status">Loading sample…</p>
+<div id="output" hidden><div class="metrics" id="metrics"></div>
+<canvas id="visual" aria-label="Result visualization" hidden></canvas>
+<div id="table" tabindex="0" aria-label="Result preview"></div><pre id="raw"></pre><div class="tools" id="downloads"></div></div>
+</section></div>
+</main>
+<footer><span>Local processing · No upload</span><a href="https://bloodstride-labs.vercel.app/#projects">All projects</a><a href="https://bloodstride-labs.vercel.app/contribute/?project=runmask">Contribute →</a></footer>
+</body></html>
