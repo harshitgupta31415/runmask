@@ -94,6 +94,14 @@ export async function createRunmask(source = new URL('./runmask.wasm', import.me
         return used > 0 ? used : -1
       })
     },
+    combine(a,b,h,w,operation='union') {
+      const pixels=shape(h,w)
+      const mode=['union','intersection','difference','xor'].indexOf(operation)
+      if(mode<0)throw TypeError('Unknown mask operation')
+      const inputs=[runs(a),runs(b)]
+      return call(inputs,Uint32Array,Math.min(pixels+1,a.length+b.length),
+        (args,p,n)=>e.rm_combine(...args,h,w,mode,p,n))
+    },
     overlap(a, b, h, w) {
       shape(h, w)
       return call([runs(a), runs(b)], Uint32Array, 2, (args, dst, cap) =>
