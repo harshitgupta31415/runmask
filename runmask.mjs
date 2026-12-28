@@ -94,6 +94,27 @@ export async function createRunmask(source = new URL('./runmask.wasm', import.me
         return used > 0 ? used : -1
       })
     },
+    paste(counts,h,w,left,top,canvasHeight,canvasWidth){
+      shape(h,w);shape(canvasHeight,canvasWidth)
+      if(![left,top].every(Number.isSafeInteger)||left<0||top<0||
+         left+w>canvasWidth||top+h>canvasHeight)throw RangeError('Invalid canvas or offset')
+      const source=[runs(counts)]
+      let size
+      const place=(a,p,n)=>e.rm_paste(...a,h,w,left,top,canvasHeight,canvasWidth,p,n)
+      call(source,Uint32Array,0,(a,p)=>{
+        size=place(a,p,0)
+        if(size<=0)throw RangeError('Invalid source mask')
+        return 0
+      })
+      return call(source,Uint32Array,size,place)
+    },
+    crop(counts,h,w,left,top,width,height){
+      shape(h,w)
+      if(![left,top,width,height].every(Number.isSafeInteger)||left<0||top<0||
+         width<1||height<1||left+width>w||top+height>h)throw RangeError('Invalid crop bounds')
+      return call([runs(counts)],Uint32Array,Math.min(counts.length+1,width*height+1),
+        (a,p,n)=>e.rm_crop(...a,h,w,left,top,width,height,p,n))
+    },
     combine(a,b,h,w,operation='union') {
       const pixels=shape(h,w)
       const mode=['union','intersection','difference','xor'].indexOf(operation)
@@ -101,6 +122,20 @@ export async function createRunmask(source = new URL('./runmask.wasm', import.me
       const inputs=[runs(a),runs(b)]
       return call(inputs,Uint32Array,Math.min(pixels+1,a.length+b.length),
         (args,p,n)=>e.rm_combine(...args,h,w,mode,p,n))
+    },
+
+    confusion(reference,prediction,h,w){
+      const pixels=shape(h,w)
+      const [tp,union]=this.overlap(reference,prediction,h,w)
+      const truth=this.area(reference,h,w),detected=this.area(prediction,h,w)
+      const fp=detected-tp,fn=truth-tp,tn=pixels-union
+      return {tp,fp,fn,tn,precision:detected?tp/detected:null,recall:truth?tp/truth:null,
+        specificity:tn+fp?tn/(tn+fp):null,accuracy:(tp+tn)/pixels,
+        f1:truth+detected?2*tp/(truth+detected):null,iou:union?tp/union:null}
+    },
+    errors(reference,prediction,h,w){
+      return {falsePositives:this.combine(prediction,reference,h,w,'difference'),
+        falseNegatives:this.combine(reference,prediction,h,w,'difference')}
     },
     overlap(a, b, h, w) {
       shape(h, w)
