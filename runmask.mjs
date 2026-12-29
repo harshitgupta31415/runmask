@@ -137,6 +137,35 @@ export async function createRunmask(source = new URL('./runmask.wasm', import.me
       return {falsePositives:this.combine(prediction,reference,h,w,'difference'),
         falseNegatives:this.combine(reference,prediction,h,w,'difference')}
     },
+    offsetBatch(pairs, canvasHeight, canvasWidth) {
+      shape(canvasHeight,canvasWidth)
+      if(!Array.isArray(pairs)||pairs.length>100000)
+        throw RangeError('Expected at most 100000 pairs')
+      const meta=new Uint32Array(10*pairs.length), streams=[]
+      let total=0
+      for(const pair of pairs){
+        if(!Array.isArray(pair)||pair.length!==2)throw TypeError('Expected two masks per pair')
+        for(const {counts,height,width,x,y} of pair){
+          shape(height,width)
+          runs(counts)
+          if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||x<0||y<0||
+             x+width>canvasWidth||y+height>canvasHeight)
+            throw RangeError('Mask outside canvas')
+          meta.set([height,width,x,y,counts.length],streams.length*5)
+          streams.push(counts)
+          total+=counts.length
+          if(total>16777216)throw RangeError('Batch exceeds 16 Mi run counts')
+        }
+      }
+      const packed=new Uint32Array(total)
+      let at=0
+      for(const stream of streams){
+        packed.set(stream,at)
+        at+=stream.length
+      }
+      return call([packed,meta],Uint32Array,2*pairs.length,(args,dst,cap)=>
+        e.rm_offset_batch(...args,canvasHeight,canvasWidth,dst,cap)===pairs.length?cap:-1)
+    },
     overlap(a, b, h, w) {
       shape(h, w)
       return call([runs(a), runs(b)], Uint32Array, 2, (args, dst, cap) =>
